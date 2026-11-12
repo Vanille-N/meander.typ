@@ -575,7 +575,9 @@
     i -= 1
     can-take-everything = false
   }
-  panic("Internal error: entered code that should be unreachable")
+  // I didn't think this path was reachable, I'm going to assume
+  // that the entire rhs needs to be returned because nothing fits.
+  return (none, rebuild(..inner))
 }
 
 /// Split a `list.item`.
