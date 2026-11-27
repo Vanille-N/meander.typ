@@ -27,6 +27,7 @@ upstream:
     git checkout meander && \
     git fetch upstream && \
     git reset --hard upstream/main
+  rm -rf $(cat .packages)/packages/preview/meander/$(cat .version)
   cp -r release $(cat .packages)/packages/preview/meander/$(cat .version)
   cd $(cat .packages) && \
     git add . && \
