@@ -263,7 +263,13 @@
   } else {
     panic("cfg.linebreak does not support the option " + repr(cfg.linebreak))
   }
+  // We are going to do a dichotomy from lo to hi,
+  // but if we immediately set hi to len - 1, we're going to measure
+  // blocks of text that are much larger than what we potentially need.
+  // Instead we first try to find the upper bound for the dichotomy by going
+  // from the bottom, doubling until we go over.
   let lo = 0
+  // Multiply hi by 2 until the content overflows
   let hi = 1
   while true {
     if hi >= inner.len() {
@@ -277,6 +283,7 @@
       break
     }
   }
+  // Then normal dichotomy
   while true {
     if lo + 1 == hi {
       break
@@ -288,6 +295,7 @@
       hi = mid
     }
   }
+  // Edge cases in case the dichotomy ended at a weird place
   let final-i = none
   for i in (lo, calc.min(lo + 1, inner.len() - 1)) {
     if fits-inside(rebuild(inner.slice(0, i + 1).join(" ")) + atom) {
@@ -399,8 +407,23 @@
     return (none, none)
   }
 
+  // Same strategy as in has-text
   let lo = 0
-  let hi = inner.len()
+  // From the bottom, double hi until it overflows
+  let hi = 1
+  while true {
+    if hi >= inner.len() {
+      hi = inner.len()
+      break
+    }
+    if fits-inside(rebuild(inner.slice(0, hi + 1))) {
+      lo = hi
+      hi *= 2
+    } else {
+      break
+    }
+  }
+  // Then normal dichotomy between lo and hi
   while true {
     if lo + 1 == hi {
       break
@@ -412,7 +435,7 @@
       hi = mid
     }
   }
-
+  // Edge cases
   let final-i = none
   for i in range(lo, calc.min(hi + 1, inner.len())) {
     // If inner.at(i) fits, take it
@@ -502,8 +525,24 @@
     return (none, none)
   }
 
+  // Same strategy as is has-text: double the upper bound until
+  // the content overflows to initialize the dichotomy
+  // with reasonable bounds.
   let lo = 0
-  let hi = inner.len()
+  let hi = 1
+  while true {
+    if hi >= inner.len() {
+      hi = inner.len()
+      break
+    }
+    if fits-inside(rebuild(inner.slice(0, hi + 1))) {
+      lo = hi
+      hi *= 2
+    } else {
+      break
+    }
+  }
+  // Then normal dichotomy
   while true {
     if lo + 1 == hi {
       break
@@ -515,7 +554,7 @@
       hi = mid
     }
   }
-
+  // Edge cases
   let final-i = none
   for i in range(lo, calc.min(hi + 1, inner.len())) {
     // If inner.at(i) fits, take it
